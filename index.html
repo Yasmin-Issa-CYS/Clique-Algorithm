@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clique Problem Explorer — BCS 309 Algorithms I</title>
+<style>
+:root{
+  --bg0:#06080f;--bg1:#0c1120;--bg2:#111b30;--bg3:#172540;
+  --border0:#1a2844;--border1:#243658;--border2:#2e4a70;
+  --accent:#00c8ff;--accent-glow:rgba(0,200,255,0.12);
+  --purple:#a78bfa;--green:#10b981;--green2:#059669;
+  --amber:#f59e0b;--amber2:#d97706;--red:#f87171;--red2:#dc2626;
+  --txt0:#e8f0fb;--txt1:#8ba5c8;--txt2:#4a6080;--txt3:#2d3f55;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg0);color:var(--txt0);font-family:"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;min-height:100vh;}
+
+/* ── TOP NAV BAR ── */
+.topnav{position:sticky;top:0;z-index:200;background:var(--bg1);border-bottom:2px solid var(--border1);display:flex;gap:2px;padding:0 24px;box-shadow:0 3px 16px rgba(0,0,0,.5);}
+.tnav-link{color:var(--txt1);text-decoration:none;font-size:12.5px;font-weight:700;padding:11px 18px;border-bottom:2px solid transparent;transition:all .2s;cursor:pointer;white-space:nowrap;user-select:none;}
+.tnav-link:hover,.tnav-link.tna-active{color:var(--accent);border-bottom-color:var(--accent);background:var(--accent-glow);}
+
+.hdr{background:linear-gradient(160deg,#06080f,#0c1628 40%,#0a1220);border-bottom:1px solid var(--border0);padding:18px 28px;display:flex;justify-content:space-between;align-items:center;}
+.hdr-left h1{font-size:20px;font-weight:800;color:var(--accent);letter-spacing:-.5px;display:flex;align-items:center;gap:10px;}
+.tag{font-size:10px;background:rgba(0,200,255,.12);border:1px solid rgba(0,200,255,.25);color:var(--accent);padding:2px 8px;border-radius:4px;font-weight:600;letter-spacing:.08em;}
+.hdr-left p{font-size:12px;color:var(--txt2);margin-top:3px;}
+.hdr-right{text-align:right;}
+.hdr-right span{display:block;font-size:11px;color:var(--txt2);line-height:1.8;}
+.hdr-right strong{color:var(--txt1);}
+.section{margin:16px 24px;}
+.coll{border:1px solid var(--border0);border-radius:10px;overflow:hidden;}
+.coll-hdr{background:var(--bg1);padding:13px 20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;transition:background .2s;}
+.coll-hdr:hover{background:var(--bg2);}
+.coll-hdr h2{font-size:13px;font-weight:700;color:var(--txt0);display:flex;align-items:center;gap:8px;}
+.coll-chevron{color:var(--txt2);font-size:18px;transition:transform .3s;}
+.coll-hdr.open .coll-chevron{transform:rotate(180deg);}
+.coll-body{background:var(--bg1);border-top:1px solid var(--border0);padding:20px;display:none;}
+.coll-body.open{display:block;}
+.concept-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0;}
+.cbox{background:var(--bg2);border:1px solid var(--border0);border-left:3px solid var(--accent);border-radius:7px;padding:13px 15px;}
+.cbox.p{border-left-color:var(--purple);}.cbox.g{border-left-color:var(--green);}.cbox.a{border-left-color:var(--amber);}.cbox.r{border-left-color:var(--red);}
+.cbox h3{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;}
+.cbox.p h3{color:var(--purple);}.cbox.g h3{color:var(--green);}.cbox.a h3{color:var(--amber);}.cbox.r h3{color:var(--red);}
+.cbox p,.cbox li{font-size:12.5px;color:var(--txt1);line-height:1.55;}
+.cbox ul{padding-left:16px;margin-top:4px;}.cbox li{margin-bottom:2px;}
+.proof-block{background:var(--bg2);border:1px solid var(--border0);border-radius:7px;padding:15px;margin-bottom:10px;}
+.proof-block h3{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:8px;}
+.proof-block p,.proof-block li{font-size:12.5px;color:var(--txt1);line-height:1.6;}
+.proof-block ul{padding-left:18px;margin-top:4px;}.proof-block li{margin-bottom:3px;}
+.math{font-family:"Courier New",monospace;color:var(--amber);font-size:12.5px;}
+.hi{color:var(--green);font-weight:600;}
+.worked{background:var(--bg2);border:1px solid var(--border0);border-left:3px solid var(--amber);border-radius:7px;padding:15px;margin:14px 0;}
+.worked h3{font-size:13px;font-weight:700;color:var(--amber);margin-bottom:10px;}
+.worked p{font-size:12.5px;color:var(--txt1);margin-bottom:6px;}
+.wtbl{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0;}
+.wtbl th{background:var(--bg3);padding:6px 10px;text-align:left;color:var(--txt1);border:1px solid var(--border0);}
+.wtbl td{padding:5px 10px;border:1px solid var(--border0);color:var(--txt1);font-family:"Courier New",monospace;}
+.wtbl tr:nth-child(even) td{background:rgba(255,255,255,.02);}
+.wtbl .found td{background:rgba(16,185,129,.08);color:var(--green);}
+.wtbl .prune td{background:rgba(245,158,11,.06);color:var(--amber);}
+.red-wrap{display:flex;align-items:center;justify-content:center;gap:20px;padding:16px;flex-wrap:wrap;}
+.red-arr{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.red-arr span{font-size:28px;color:var(--accent);}
+.red-arr small{font-size:11px;color:var(--txt1);text-align:center;}
+.tool-wrap{padding:0 24px 24px;}
+.tool-main{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start;}
+.ctrl-panel{background:var(--bg1);border:1px solid var(--border0);border-radius:10px;padding:15px;position:sticky;top:54px;max-height:calc(100vh - 68px);overflow-y:auto;}
+.ctrl-panel::-webkit-scrollbar{width:3px;}.ctrl-panel::-webkit-scrollbar-thumb{background:var(--border2);}
+.ctrl-title{font-size:11px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border0);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{display:block;font-size:11.5px;color:var(--txt1);margin-bottom:5px;font-weight:600;}
+select,input[type=number]{width:100%;background:var(--bg2);border:1px solid var(--border1);border-radius:5px;color:var(--txt0);padding:7px 10px;font-size:12.5px;outline:none;transition:border-color .2s;-webkit-appearance:none;}
+select:focus,input:focus{border-color:var(--accent);}
+select option{background:var(--bg2);}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.pbtn{background:var(--bg2);border:1px solid var(--border1);border-radius:5px;color:var(--txt1);padding:6px 8px;font-size:11px;cursor:pointer;transition:all .2s;text-align:left;line-height:1.35;width:100%;}
+.pbtn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-glow);}
+.pbtn .pn{font-weight:600;display:block;}.pbtn .pd{color:var(--txt2);font-size:10px;}
+.srow{display:flex;align-items:center;gap:8px;}
+input[type=range]{flex:1;-webkit-appearance:none;height:3px;background:var(--bg3);border-radius:2px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;background:var(--accent);border-radius:50%;cursor:pointer;border:2px solid var(--bg0);}
+.sv{font-size:12px;color:var(--accent);min-width:34px;text-align:right;font-weight:700;font-family:monospace;}
+.krow{display:flex;align-items:center;gap:8px;}
+.kinp{width:60px!important;text-align:center;font-weight:700;color:var(--accent);}
+.kdesc{font-size:11px;color:var(--txt2);flex:1;}
+.trow{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--txt1);margin-bottom:7px;}
+.tog{position:relative;width:34px;height:18px;cursor:pointer;flex-shrink:0;}
+.tog input{opacity:0;width:0;height:0;position:absolute;}
+.tog-track{position:absolute;inset:0;background:var(--bg3);border-radius:9px;border:1px solid var(--border1);transition:all .2s;}
+.tog input:checked + .tog-track{background:#0099cc;border-color:var(--accent);}
+.tog-thumb{position:absolute;top:2px;left:2px;width:12px;height:12px;background:var(--txt2);border-radius:50%;transition:transform .2s,background .2s;pointer-events:none;}
+.tog input:checked ~ .tog-thumb{transform:translateX(16px);background:#fff;}
+.brow{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px;}
+.btn{padding:8px 10px;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid transparent;transition:all .15s;text-align:center;display:flex;align-items:center;justify-content:center;gap:4px;}
+.btn:disabled{opacity:.3;cursor:not-allowed;}
+.btn-build{grid-column:1/-1;background:var(--accent);color:#000;border-color:var(--accent);font-size:12.5px;}
+.btn-build:hover:not(:disabled){background:#00b5e8;}
+.btn-step{background:var(--bg3);border-color:var(--border2);color:var(--txt0);}
+.btn-step:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
+.btn-play{background:var(--green2);border-color:var(--green);color:#fff;}
+.btn-play:hover:not(:disabled){filter:brightness(1.1);}
+.btn-pause{background:var(--amber2);border-color:var(--amber);color:#fff;}
+.btn-pause:hover:not(:disabled){filter:brightness(1.1);}
+.btn-reset{background:rgba(248,113,113,.1);border-color:var(--red2);color:var(--red);font-size:11.5px;}
+.btn-reset:hover:not(:disabled){background:rgba(248,113,113,.2);}
+.stat-bar{background:var(--bg2);border:1px solid var(--border0);border-radius:6px;padding:10px 12px;margin-top:10px;}
+.stat-row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:3px;}
+.slbl{color:var(--txt2);}
+.sv2{color:var(--accent);font-weight:700;font-family:monospace;}
+.sv2.g{color:var(--green);}.sv2.a{color:var(--amber);}.sv2.r{color:var(--red);}.sv2.p{color:var(--purple);}
+.prog-wrap{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;margin:6px 0 3px;}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .15s;width:0%;}
+.tip{font-size:11px;color:var(--txt2);margin-top:8px;line-height:1.5;font-style:italic;padding:6px 8px;background:rgba(0,200,255,.04);border-radius:4px;border:1px solid var(--border0);}
+.ebar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--border0);}
+.ebar .elbl{font-size:11px;color:var(--txt2);flex:1;}
+.bsm{padding:4px 9px;font-size:11px;border-radius:4px;cursor:pointer;border:1px solid var(--border1);background:var(--bg2);color:var(--txt1);transition:all .2s;font-weight:600;}
+.bsm:hover{border-color:var(--accent);color:var(--accent);}
+.bsm.on{border-color:var(--accent);color:var(--accent);background:var(--accent-glow);}
+.viz-panel{display:flex;flex-direction:column;gap:12px;}
+.gcrd{background:var(--bg1);border:1px solid var(--border0);border-radius:10px;overflow:hidden;}
+.gcrd-hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border0);gap:8px;flex-wrap:wrap;}
+.gcrd-title{font-size:13px;font-weight:700;color:var(--txt0);}
+.legend{display:flex;gap:8px;flex-wrap:wrap;}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--txt1);}
+.leg-dot{width:9px;height:9px;border-radius:50%;border:2px solid;flex-shrink:0;}
+.cs-bar{background:var(--bg2);border-bottom:1px solid var(--border0);padding:6px 16px;display:flex;align-items:center;gap:14px;font-size:11.5px;font-family:"Courier New",monospace;flex-wrap:wrap;}
+.cs-item{display:flex;align-items:center;gap:5px;}
+.cs-lbl{color:var(--txt2);}.cs-v{color:var(--accent);font-weight:700;}
+.cs-v.g{color:var(--green);}.cs-v.a{color:var(--amber);}.cs-v.p{color:var(--purple);}.cs-v.r{color:var(--red);}
+#main-svg{width:100%;height:370px;display:block;}
+.edit-hint{font-size:11px;color:var(--txt2);text-align:center;padding:5px;border-top:1px solid var(--border0);background:rgba(0,200,255,.04);}
+.step-expl{background:var(--bg2);border:1px solid var(--border0);border-left:3px solid var(--accent);border-radius:7px;padding:11px 15px;font-size:13px;color:var(--txt0);min-height:48px;transition:border-left-color .3s,background .3s;}
+.step-expl.found{border-left-color:var(--green);background:rgba(16,185,129,.07);}
+.step-expl.pruned{border-left-color:var(--amber);background:rgba(245,158,11,.06);}
+.step-expl.notfound{border-left-color:var(--red);background:rgba(248,113,113,.06);}
+.ops-row{display:flex;gap:10px;}
+.ops-card{flex:1;background:var(--bg2);border:1px solid var(--border0);border-radius:7px;padding:10px 14px;text-align:center;}
+.ops-val{font-size:24px;font-weight:800;font-family:monospace;color:var(--accent);line-height:1;}
+.ops-val.g{color:var(--green);}.ops-val.a{color:var(--amber);}
+.ops-lbl{font-size:10.5px;color:var(--txt2);margin-top:3px;}
+.pcrd{background:var(--bg1);border:1px solid var(--border0);border-radius:10px;overflow:hidden;}
+.pcrd-hdr{padding:10px 16px;border-bottom:1px solid var(--border0);display:flex;justify-content:space-between;align-items:center;}
+.pcrd-title{font-size:11px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.08em;}
+.ptabs{display:flex;gap:5px;}
+.ptab{font-size:11px;padding:3px 9px;border-radius:3px;cursor:pointer;border:1px solid var(--border1);color:var(--txt2);background:transparent;transition:all .2s;font-weight:600;}
+.ptab.active{background:var(--accent);border-color:var(--accent);color:#000;}
+.pbody{padding:10px 12px;font-family:"Courier New",monospace;font-size:12px;line-height:1.75;}
+.pline{padding:1px 8px;border-radius:3px;display:flex;gap:10px;transition:background .2s;border-left:3px solid transparent;}
+.pline:hover{background:rgba(255,255,255,.03);}
+.pline.hl{background:rgba(0,200,255,.1);border-left-color:var(--accent);}
+.pline.hlp{background:rgba(245,158,11,.1);border-left-color:var(--amber);}
+.pline.hlf{background:rgba(16,185,129,.1);border-left-color:var(--green);}
+.pnum{color:var(--txt3);min-width:22px;user-select:none;text-align:right;}
+.ptxt{color:var(--txt1);}
+.ptxt .kw{color:var(--purple);}.ptxt .fn{color:var(--accent);}.ptxt .cm{color:var(--txt3);font-style:italic;}.ptxt .n{color:var(--amber);}.ptxt .v{color:var(--green);}
+.hcrd{background:var(--bg1);border:1px solid var(--border0);border-radius:10px;overflow:hidden;}
+.hcrd-hdr{padding:10px 16px;border-bottom:1px solid var(--border0);display:flex;justify-content:space-between;align-items:center;}
+.hcrd-title{font-size:11px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.08em;}
+.hclear{font-size:10px;color:var(--txt3);cursor:pointer;padding:2px 6px;border:1px solid var(--border0);border-radius:3px;background:transparent;transition:all .2s;}
+.hclear:hover{color:var(--red);border-color:var(--red2);}
+.hbody{max-height:180px;overflow-y:auto;}
+.hbody::-webkit-scrollbar{width:4px;}.hbody::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.he{display:flex;align-items:flex-start;gap:8px;padding:4px 12px;border-bottom:1px solid var(--border0);font-size:11.5px;}
+.he:hover{background:var(--bg2);}.he:last-child{border-bottom:none;}
+.he-n{color:var(--txt3);min-width:26px;font-family:monospace;font-size:10.5px;text-align:right;}
+.he-i{min-width:14px;}.he-m{color:var(--txt1);line-height:1.4;flex:1;}
+.he.hf .he-m{color:var(--green);}.he.hp .he-m{color:var(--amber);}.he.hn .he-m{color:var(--red);}
+.he.ha{background:rgba(0,200,255,.05);}
+.hempty{padding:14px;text-align:center;font-size:12px;color:var(--txt3);font-style:italic;}
+.cmp-section{margin:0 24px 20px;}
+.cmp-crd{background:var(--bg1);border:1px solid var(--border0);border-radius:10px;overflow:hidden;}
+.cmp-hdr{padding:12px 20px;border-bottom:1px solid var(--border0);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.cmp-hdr h2{font-size:14px;font-weight:700;color:var(--txt0);display:flex;align-items:center;gap:8px;}
+.cmp-hdr h2 em{font-size:11px;color:var(--txt2);font-weight:400;font-style:normal;}
+.cmp-body{display:grid;grid-template-columns:1fr 1fr;background:var(--border0);gap:1px;}
+.cmp-side{background:var(--bg1);padding:14px;}
+.cmp-title{font-size:13px;font-weight:700;text-align:center;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:6px;}
+.badge{font-size:10px;padding:2px 7px;border-radius:3px;font-weight:700;}
+.badge-r{background:rgba(248,113,113,.15);color:var(--red);}
+.badge-g{background:rgba(16,185,129,.15);color:var(--green);}
+#cmp-svg-bf,#cmp-svg-bt{width:100%;height:220px;display:block;}
+.cmp-stats{display:flex;justify-content:space-around;margin-top:10px;padding-top:8px;border-top:1px solid var(--border0);}
+.cmp-stat{text-align:center;}
+.cmp-sv{font-size:20px;font-weight:800;font-family:monospace;color:var(--accent);}
+.cmp-sv.g{color:var(--green);}
+.cmp-sl{font-size:10px;color:var(--txt2);margin-top:1px;}
+.bar-sec{padding:12px 20px;border-top:1px solid var(--border0);}
+.bar-lbl{font-size:11.5px;color:var(--txt1);margin-bottom:8px;text-align:center;}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.bar-name{font-size:11px;color:var(--txt2);min-width:90px;text-align:right;}
+.bar-track{flex:1;height:18px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;transition:width .5s ease;display:flex;align-items:center;padding-left:6px;min-width:4px;}
+.bar-fill.bf{background:rgba(248,113,113,.22);border:1px solid var(--red2);}
+.bar-fill.bf span{font-size:10px;font-weight:700;color:var(--red);white-space:nowrap;}
+.bar-fill.bt{background:rgba(16,185,129,.18);border:1px solid var(--green2);}
+.bar-fill.bt span{font-size:10px;font-weight:700;color:var(--green);white-space:nowrap;}
+.cmp-sum{font-size:12px;color:var(--txt1);text-align:center;padding:8px 20px 12px;}
+.cmp-sum strong{color:var(--green);}
+.cht-section{margin:0 24px 24px;}
+.cht-crd{background:var(--bg1);border:1px solid var(--border0);border-radius:10px;overflow:hidden;}
+.cht-hdr{padding:12px 20px;border-bottom:1px solid var(--border0);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.cht-hdr h2{font-size:14px;font-weight:700;color:var(--txt0);}
+.cht-leg{display:flex;gap:14px;}
+.cht-li{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt1);}
+.cht-line{width:22px;height:3px;border-radius:1px;}
+.cht-body{padding:16px 20px;}
+#growth-svg{width:100%;height:260px;display:block;}
+.cht-note{font-size:11px;color:var(--txt2);margin-top:6px;text-align:center;}
+.nd{transition:all .2s ease;}
+.nd-default circle{fill:#0c2040;stroke:#1e4a7a;stroke-width:2;}
+.nd-candidate circle{fill:#0a3050;stroke:#0ea5e9;stroke-width:2;}
+.nd-clique circle{fill:#2d1060;stroke:#8b5cf6;stroke-width:2.5;}
+.nd-checking circle{fill:#3d1e00;stroke:#f59e0b;stroke-width:2.5;}
+.nd-found circle{fill:#022c1f;stroke:#10b981;stroke-width:2.5;}
+.nd-pruned circle{fill:#141e2e;stroke:#2d3f55;stroke-width:1.5;stroke-dasharray:3,3;opacity:.55;}
+.nd-selected circle{fill:#0a2a50;stroke:#00c8ff;stroke-width:3;}
+.nd-label{fill:#cde0ff;font-size:11px;font-weight:700;font-family:"Courier New",monospace;pointer-events:none;dominant-baseline:central;text-anchor:middle;}
+.eg{transition:all .2s ease;}
+.eg-default{stroke:#182e4a;stroke-width:1.5;}
+.eg-clique{stroke:#8b5cf6;stroke-width:2.5;}
+.eg-found{stroke:#10b981;stroke-width:2.5;}
+.eg-checking{stroke:#f59e0b;stroke-width:2;stroke-dasharray:7,3;}
+.eg-miss{stroke:#f87171;stroke-width:2;stroke-dasharray:4,3;}
+@keyframes fp{0%,100%{filter:drop-shadow(0 0 5px rgba(16,185,129,.7));}50%{filter:drop-shadow(0 0 15px rgba(16,185,129,1));}}
+.nd-found{animation:fp 1.5s ease-in-out infinite;}
+@keyframes cp{0%,100%{filter:drop-shadow(0 0 4px rgba(245,158,11,.6));}50%{filter:drop-shadow(0 0 10px rgba(245,158,11,.9));}}
+.nd-checking{animation:cp .9s ease-in-out infinite;}
+.flex{display:flex;align-items:center;gap:8px;}
+.mt8{margin-top:8px;}
+.pill{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700;}
+.pill-a{background:rgba(0,200,255,.12);color:var(--accent);border:1px solid rgba(0,200,255,.2);}
+.pill-p{background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.2);}
+.pill-g{background:rgba(16,185,129,.12);color:var(--green);border:1px solid rgba(16,185,129,.2);}
+/* ── CUSTOM GRAPH PANEL ── */
+.cust-panel{background:var(--bg2);border:1px solid var(--border1);border-radius:6px;margin-top:10px;overflow:hidden;}
+.cust-hdr{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;cursor:pointer;font-size:12px;font-weight:700;color:var(--txt1);user-select:none;transition:background .2s;}
+.cust-hdr:hover{background:var(--bg3);}
+.cust-body{padding:12px;display:none;}
+.cust-body.open{display:block;}
+.cust-row{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+.cust-mini-lbl{font-size:11px;color:var(--txt2);white-space:nowrap;}
+.cust-inp{flex:1;background:var(--bg3);border:1px solid var(--border1);border-radius:4px;color:var(--txt0);padding:5px 8px;font-size:12px;font-family:monospace;outline:none;transition:border-color .2s;}
+.cust-inp:focus{border-color:var(--accent);}
+.cust-err{font-size:11px;color:var(--red);margin-top:2px;min-height:15px;}
+@media(max-width:900px){.tool-main{grid-template-columns:1fr;}.ctrl-panel{position:static;max-height:none;}.cmp-body{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ── TOP NAVIGATION BAR ── -->
+<nav class="topnav" id="topnav">
+  <a class="tnav-link" onclick="navTo('section-visualizer',this)">Visualizer</a>
+  <a class="tnav-link" onclick="navTo('section-proof',this)">NP-Completeness Proof</a>
+  <a class="tnav-link" onclick="navTo('section-comparison',this)">Comparison</a>
+  <a class="tnav-link" onclick="navTo('section-design',this)">Design Analysis</a>
+</nav>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-left">
+    <h1>&#x2B22; Clique Problem Explorer <span class="tag">NP-COMPLETE</span></h1>
+    <p>BCS 309 &mdash; Algorithms I &nbsp;|&nbsp; Spring 2026 &nbsp;|&nbsp; Single HTML File &middot; Vanilla JS &middot; No External Libraries</p>
+  </div>
+  <div class="hdr-right">
+    <span><strong>Instructor:</strong> Dr. Arash Kermani</span>
+    <span><strong>Deadline:</strong> April 30, 2026</span>
+    <span><strong>Student:</strong> Issa, Yasmin Akram &nbsp;|&nbsp; <strong>CLOs:</strong> 3 &middot; 4 &middot; 5</span>
+  </div>
+</div>
+
+<!-- SECTION 1: OVERVIEW -->
+<div class="section">
+<div class="coll" id="coll-ov">
+  <div class="coll-hdr open" onclick="toggleColl(this)">
+    <h2>&#128214; Lecture Notes &amp; Learning Guide &mdash; Start Here</h2>
+    <div class="coll-chevron">&#9660;</div>
+  </div>
+  <div class="coll-body open">
+    <div class="flex" style="gap:6px;flex-wrap:wrap;margin-bottom:16px;">
+      <span class="pill pill-a">1. Problem Definition</span><span style="color:var(--txt3)">&rarr;</span>
+      <span class="pill pill-a">2. NP Membership</span><span style="color:var(--txt3)">&rarr;</span>
+      <span class="pill pill-a">3. IS Reduction</span><span style="color:var(--txt3)">&rarr;</span>
+      <span class="pill pill-p">4. Brute Force</span><span style="color:var(--txt3)">&rarr;</span>
+      <span class="pill pill-p">5. Backtracking</span><span style="color:var(--txt3)">&rarr;</span>
+      <span class="pill pill-g">6. Use the Tool &#x2193;</span>
+    </div>
+    <div class="concept-grid">
+      <div class="cbox">
+        <h3>The Clique Problem</h3>
+        <p>Given undirected graph <span class="math">G=(V,E)</span> and integer <span class="math">k</span>, does G contain a <strong>clique of size k</strong>? A clique is a set of k vertices where <em>every pair is directly connected</em> by an edge.</p>
+      </div>
+      <div class="cbox p">
+        <h3>Why It Is NP-Complete</h3>
+        <p>No polynomial-time algorithm is known. All exact algorithms run in exponential worst-case time. Clique is in NP and is NP-hard &mdash; placing it among the most computationally difficult known problems.</p>
+      </div>
+      <div class="cbox g">
+        <h3>Real-World Applications</h3>
+        <ul>
+          <li><strong>Social networks:</strong> tight-knit communities</li>
+          <li><strong>Bioinformatics:</strong> protein interaction networks</li>
+          <li><strong>Coding theory:</strong> error-correcting codes</li>
+          <li><strong>Market basket analysis</strong></li>
+          <li><strong>Network security:</strong> attack subgraph detection</li>
+        </ul>
+      </div>
+      <div class="cbox a">
+        <h3>Design Paradigm (CLO-3)</h3>
+        <p><strong>Backtracking &mdash; Divide &amp; Conquer variant.</strong> At each step, include or exclude vertex v (2 subproblems). Recurse. Prune when <span class="math">|C|+|cands|&lt;k</span> &mdash; impossible to succeed &mdash; backtrack immediately.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SECTION 2: NP-COMPLETENESS PROOF — id used by nav -->
+<div class="section" id="section-proof">
+<div class="coll" id="coll-np">
+  <div class="coll-hdr" onclick="toggleColl(this)">
+    <h2>&#128302; NP-Completeness Proof (CLO-5) &mdash; Clique is NP-Complete</h2>
+    <div class="coll-chevron">&#9660;</div>
+  </div>
+  <div class="coll-body">
+    <div class="proof-block">
+      <h3>Step 1 &mdash; Clique &#x2208; NP: Certificate + Polynomial Verifier</h3>
+      <p><strong>Certificate:</strong> A proposed set <span class="math">S&sube;V</span> with <span class="math">|S|=k</span>.</p>
+      <p style="margin-top:6px;"><strong>Verifier:</strong> For every pair <span class="math">(u,v)&isin;S&times;S, u&ne;v</span>, check <span class="math">(u,v)&isin;E</span>. There are <span class="math">C(k,2)=k(k&minus;1)/2</span> pairs, each O(1). Total: <strong class="hi">O(k&sup2;) = polynomial</strong>. &#x2713;</p>
+      <p style="margin-top:6px;">Any proposed solution can be verified in polynomial time &rarr; <strong class="hi">Clique &isin; NP</strong>.</p>
+    </div>
+    <div class="proof-block">
+      <h3>Step 2 &mdash; Reduction: Independent Set &le;<sub>p</sub> Clique</h3>
+      <p><strong>Construction:</strong> Given IS instance <span class="math">(G,k)</span>, build complement <span class="math">G&prime;=(V,E&prime;)</span> where <span class="math" style="display:block;margin:6px 0 6px 18px;">E&prime; = { (u,v) : u&ne;v AND (u,v)&notin;E }</span>Every edge in G becomes a non-edge in G&prime; and vice versa. Output <span class="math">(G&prime;,k)</span>.</p>
+      <p style="margin-top:8px;"><strong>Polynomiality:</strong> Checking all <span class="math">C(n,2)</span> pairs &rarr; <span class="math">O(n&sup2;)</span> = <strong class="hi">polynomial</strong>. &#x2713;</p>
+    </div>
+    <div class="red-wrap">
+      <div style="text-align:center;">
+        <svg width="175" height="150" viewBox="0 0 175 150">
+          <line x1="45" y1="55" x2="122" y2="48" stroke="#1e4a7a" stroke-width="1.5"/>
+          <line x1="45" y1="55" x2="122" y2="102" stroke="#1e4a7a" stroke-width="1.5"/>
+          <line x1="85" y1="22" x2="122" y2="48" stroke="#1e4a7a" stroke-width="1.5"/>
+          <line x1="85" y1="22" x2="122" y2="102" stroke="#1e4a7a" stroke-width="1.5"/>
+          <line x1="45" y1="97" x2="122" y2="48" stroke="#1e4a7a" stroke-width="1.5"/>
+          <line x1="45" y1="97" x2="122" y2="102" stroke="#1e4a7a" stroke-width="1.5"/>
+          <line x1="122" y1="48" x2="122" y2="102" stroke="#243658" stroke-width="1.5"/>
+          <circle cx="45" cy="55" r="16" fill="#0c2040" stroke="#0ea5e9" stroke-width="2"/><text x="45" y="59" font-size="11" font-weight="700" fill="#0ea5e9" text-anchor="middle" dominant-baseline="central">0</text>
+          <circle cx="85" cy="22" r="16" fill="#0c2040" stroke="#0ea5e9" stroke-width="2"/><text x="85" y="26" font-size="11" font-weight="700" fill="#0ea5e9" text-anchor="middle" dominant-baseline="central">1</text>
+          <circle cx="45" cy="97" r="16" fill="#0c2040" stroke="#0ea5e9" stroke-width="2"/><text x="45" y="101" font-size="11" font-weight="700" fill="#0ea5e9" text-anchor="middle" dominant-baseline="central">2</text>
+          <circle cx="122" cy="48" r="16" fill="#172540" stroke="#243658" stroke-width="2"/><text x="122" y="52" font-size="11" fill="#8ba5c8" text-anchor="middle" dominant-baseline="central">3</text>
+          <circle cx="122" cy="102" r="16" fill="#172540" stroke="#243658" stroke-width="2"/><text x="122" y="106" font-size="11" fill="#8ba5c8" text-anchor="middle" dominant-baseline="central">4</text>
+          <text x="88" y="138" font-size="11" fill="#8ba5c8" text-anchor="middle" font-family="sans-serif">G: IS {0,1,2}</text>
+          <text x="14" y="76" font-size="10" fill="#0ea5e9" font-family="monospace">IS</text>
+        </svg>
+      </div>
+      <div class="red-arr"><span>&#x27F6;</span><small>complement<br>flip edges<br>O(n&sup2;)</small></div>
+      <div style="text-align:center;">
+        <svg width="175" height="150" viewBox="0 0 175 150">
+          <line x1="45" y1="55" x2="85" y2="22" stroke="#10b981" stroke-width="2.5"/>
+          <line x1="45" y1="55" x2="45" y2="97" stroke="#10b981" stroke-width="2.5"/>
+          <line x1="85" y1="22" x2="45" y2="97" stroke="#10b981" stroke-width="2.5"/>
+          <line x1="122" y1="48" x2="122" y2="102" stroke="#243658" stroke-width="1.5"/>
+          <circle cx="45" cy="55" r="16" fill="#022c1f" stroke="#10b981" stroke-width="2.5"/><text x="45" y="59" font-size="11" font-weight="700" fill="#10b981" text-anchor="middle" dominant-baseline="central">0</text>
+          <circle cx="85" cy="22" r="16" fill="#022c1f" stroke="#10b981" stroke-width="2.5"/><text x="85" y="26" font-size="11" font-weight="700" fill="#10b981" text-anchor="middle" dominant-baseline="central">1</text>
+          <circle cx="45" cy="97" r="16" fill="#022c1f" stroke="#10b981" stroke-width="2.5"/><text x="45" y="101" font-size="11" font-weight="700" fill="#10b981" text-anchor="middle" dominant-baseline="central">2</text>
+          <circle cx="122" cy="48" r="16" fill="#172540" stroke="#243658" stroke-width="2"/><text x="122" y="52" font-size="11" fill="#8ba5c8" text-anchor="middle" dominant-baseline="central">3</text>
+          <circle cx="122" cy="102" r="16" fill="#172540" stroke="#243658" stroke-width="2"/><text x="122" y="106" font-size="11" fill="#8ba5c8" text-anchor="middle" dominant-baseline="central">4</text>
+          <text x="88" y="138" font-size="11" fill="#8ba5c8" text-anchor="middle" font-family="sans-serif">G&prime;: Clique {0,1,2}</text>
+          <text x="14" y="76" font-size="10" fill="#10b981" font-family="monospace">K&#x2083;</text>
+        </svg>
+      </div>
+    </div>
+    <div class="proof-block" style="border-left:3px solid var(--green);">
+      <h3 style="color:var(--green);">Forward (&rArr;): IS size k in G &rarr; Clique size k in G&prime;</h3>
+      <p>Let S be a k-IS in G. By IS defn: &forall;u,v&isin;S, u&ne;v: (u,v)&notin;E(G). By complement: (u,v)&notin;E(G)&rArr;(u,v)&isin;E(G&prime;). Therefore &forall;u,v&isin;S: (u,v)&isin;E(G&prime;) &rarr; <strong class="hi">S is a k-clique in G&prime;</strong>. &#x2713;</p>
+    </div>
+    <div class="proof-block" style="border-left:3px solid var(--purple);">
+      <h3 style="color:var(--purple);">Backward (&lArr;): Clique size k in G&prime; &rarr; IS size k in G</h3>
+      <p>Let S be a k-clique in G&prime;. By clique defn: &forall;u,v&isin;S, u&ne;v: (u,v)&isin;E(G&prime;). By complement: (u,v)&isin;E(G&prime;)&rArr;(u,v)&notin;E(G). Therefore &forall;u,v&isin;S: (u,v)&notin;E(G) &rarr; <strong style="color:var(--purple);">S is a k-IS in G</strong>. &#x2713;</p>
+    </div>
+    <div class="proof-block" style="border-left:3px solid var(--accent);">
+      <h3>Conclusion &mdash; Clique is NP-Complete</h3>
+      <p>IS is known NP-complete (from 3-SAT). IS&le;<sub>p</sub>Clique via O(n&sup2;) complement, correct both directions, Clique&isin;NP. Therefore <strong class="hi">Clique is NP-Complete</strong>. &square;</p>
+      <p style="margin-top:6px;font-size:11.5px;color:var(--txt2);"><em>Edge cases: k&gt;n trivially false. k=1 trivially true (any vertex). k=2: any edge suffices. Hard case: 3&le;k&le;n.</em></p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SECTION 3: ALGORITHM DESIGN — id used by nav -->
+<div class="section" id="section-design">
+<div class="coll" id="coll-al">
+  <div class="coll-hdr" onclick="toggleColl(this)">
+    <h2>&#9881;&#65039; Algorithm Design &mdash; Paradigm, Pruning &amp; Worked Example (CLO-3 &amp; CLO-4)</h2>
+    <div class="coll-chevron">&#9660;</div>
+  </div>
+  <div class="coll-body">
+    <div class="concept-grid">
+      <div class="cbox p">
+        <h3>Design Paradigm (CLO-3)</h3>
+        <p><strong>Backtracking &mdash; Divide &amp; Conquer variant.</strong> Divide: include or exclude each candidate vertex, creating 2 subproblems. Conquer: recurse. Combine: return any valid k-clique found during recursion.</p>
+      </div>
+      <div class="cbox a">
+        <h3>Branching Strategy</h3>
+        <p>For each candidate v: <strong>Include</strong> &mdash; add v to C, restrict candidates to N(v) (ensures all clique members connect to v). <strong>Exclude</strong> &mdash; remove v, try remaining candidates with same C.</p>
+      </div>
+      <div class="cbox g">
+        <h3>Pruning Condition (Key)</h3>
+        <p>If <span class="math">|C|+|candidates|&lt;k</span>, even adding ALL remaining candidates cannot reach size k. <strong>Backtrack immediately.</strong> This prunes entire subtrees, cutting exponential work dramatically.</p>
+      </div>
+      <div class="cbox r">
+        <h3>Counterexample: Greedy Fails</h3>
+        <p>Greedy (highest-degree vertex first) does NOT guarantee max clique. A hub v may connect to many vertices sharing no edges. Greedy picks v; its neighbors form no clique. Backtracking explores all possibilities correctly.</p>
+      </div>
+    </div>
+    <div class="concept-grid">
+      <div class="cbox">
+        <h3>Complexity Analysis (CLO-4)</h3>
+        <ul>
+          <li><strong>Brute Force:</strong> O(C(n,k)&middot;k&sup2;) &mdash; checks every k-subset</li>
+          <li><strong>Backtracking:</strong> O(2&sup;&#x207F;) worst case, dramatically better with pruning</li>
+          <li>Dense graph with early clique: near O(n&middot;k) in practice</li>
+          <li>Space: O(n) stack depth, O(n&sup2;) adjacency matrix</li>
+        </ul>
+      </div>
+      <div class="cbox a">
+        <h3>Approximation Analysis</h3>
+        <p>No polynomial exact algorithm known (unless P=NP). Best approximation ratio: O(n/log&sup2;n) (Boppana &amp; Halldorsson 1992). Nearly tight: hard to approximate within n<sup>1-&epsilon;</sup> for any &epsilon;&gt;0 (Hastad 1999). Pruning is the only practical strategy for exact search.</p>
+      </div>
+    </div>
+    <div class="worked">
+      <h3>&#128270; Worked Example &mdash; Full Backtracking Trace (5 vertices, k=3)</h3>
+      <p><strong>Graph:</strong> {0,1,2,3,4}. Edges: 0-1, 0-2, 1-2, 1-3, 2-3, 3-4. &nbsp; <strong>Goal:</strong> Find a 3-clique.</p>
+      <table class="wtbl">
+        <tr><th>Step</th><th>Action</th><th>C (current clique)</th><th>Candidates</th><th>Explanation</th></tr>
+        <tr><td>1</td><td>Initialize</td><td>&#x2205;</td><td>{0,1,2,3,4}</td><td>0+5=5&ge;3 &rarr; proceed</td></tr>
+        <tr><td>2</td><td>Include v=0</td><td>{0}</td><td>{1,2}</td><td>N(0)&cap;{1,2,3,4}={1,2}. 1+2=3&ge;3 &rarr; proceed</td></tr>
+        <tr><td>3</td><td>Include v=1</td><td>{0,1}</td><td>{2}</td><td>N(1)&cap;{2}={2}. Edge 0-1&#x2713;. 2+1=3&ge;3 &rarr; proceed</td></tr>
+        <tr class="found"><td>4</td><td>Include v=2</td><td>{0,1,2}</td><td>&#x2205;</td><td>|C|=3=k! 0-1&#x2713; 0-2&#x2713; 1-2&#x2713; &rarr; FOUND! &#x2713;</td></tr>
+      </table>
+      <p style="margin-top:8px;"><strong>Comparison:</strong> Brute force: C(5,3)=10 subsets &times; 3 pairs = up to <strong>30 ops</strong>. Backtracking: <strong>4 steps</strong> (87% fewer). The gap grows exponentially as n increases.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- INTERACTIVE TOOL — id used by nav -->
+<div class="tool-wrap" id="section-visualizer">
+  <div class="tool-main">
+
+    <!-- CONTROLS PANEL (LEFT) -->
+    <div class="ctrl-panel">
+      <div class="ctrl-title">&#9881; Controls</div>
+
+      <div class="ctrl-group">
+        <label class="ctrl-lbl">Algorithm</label>
+        <select id="algo-sel" onchange="onAlgoChange()">
+          <option value="backtracking">Backtracking with Pruning</option>
+          <option value="brute-force">Brute Force (All k-Subsets)</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group">
+        <label class="ctrl-lbl">Quick Examples (Presets)</label>
+        <div class="pgrid">
+          <!-- CHANGED: renamed to match recording script -->
+          <button class="pbtn" onclick="loadPreset(0)"><span class="pn">Simple Triangle</span><span class="pd">6v &middot; k=3 &middot; {0,1,2}</span></button>
+          <button class="pbtn" onclick="loadPreset(1)"><span class="pn">Embedded K4</span><span class="pd">7v &middot; k=4 &middot; clique exists</span></button>
+          <button class="pbtn" onclick="loadPreset(2)"><span class="pn">Pentagon C5</span><span class="pd">5v &middot; k=3 &middot; five-cycle</span></button>
+          <button class="pbtn" onclick="loadPreset(3)"><span class="pn">Dense Graph</span><span class="pd">8v &middot; k=4 &middot; pruning demo</span></button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <label class="ctrl-lbl">Clique Size k</label>
+        <div class="krow">
+          <input type="number" id="k-inp" class="kinp" value="3" min="2" max="10" oninput="onKChange()">
+          <span class="kdesc">Clique size to find (2 &le; k &le; n)</span>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <label class="ctrl-lbl">Animation Speed</label>
+        <div class="srow">
+          <input type="range" id="speed-sl" min="1" max="10" value="4" oninput="onSpeedChange()">
+          <span class="sv" id="speed-disp">4&times;</span>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="trow">
+          <span>Pause on Backtrack</span>
+          <label class="tog"><input type="checkbox" id="pause-bt"><div class="tog-track"></div><div class="tog-thumb"></div></label>
+        </div>
+        <div class="trow">
+          <span>Pause on Found / Prune</span>
+          <label class="tog"><input type="checkbox" id="pause-fp" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>
+        </div>
+      </div>
+
+      <div class="brow">
+        <button class="btn btn-build" id="btn-build" onclick="buildSteps()">&#x25B6; Build Steps</button>
+        <button class="btn btn-step" id="btn-step" onclick="stepFwd()" disabled>&#x23ED; Step</button>
+        <button class="btn btn-play" id="btn-play" onclick="playAnim()" disabled>&#x25B7; Play</button>
+        <button class="btn btn-pause" id="btn-pause" onclick="pauseAnim()" disabled>&#x23F8; Pause</button>
+        <button class="btn btn-reset" id="btn-reset" onclick="resetAnim()">&#x21BA; Reset</button>
+      </div>
+
+      <div class="stat-bar">
+        <div class="prog-wrap"><div class="prog-fill" id="prog-fill"></div></div>
+        <div class="stat-row"><span class="slbl">Step</span><span class="sv2" id="d-step">0 / 0</span></div>
+        <div class="stat-row"><span class="slbl">Status</span><span class="sv2" id="d-status">Idle</span></div>
+        <div class="stat-row"><span class="slbl">Operations</span><span class="sv2" id="d-ops">0</span></div>
+        <div class="stat-row"><span class="slbl">Clique Found</span><span class="sv2 g" id="d-found">&mdash;</span></div>
+        <div class="stat-row"><span class="slbl">Branches Pruned</span><span class="sv2 a" id="d-pruned">0</span></div>
+        <div class="stat-row"><span class="slbl">Subsets Explored</span><span class="sv2 p" id="d-subsets">0</span></div>
+      </div>
+
+      <div class="ebar">
+        <span class="elbl">Graph Editor:</span>
+        <button class="bsm" id="btn-edit" onclick="toggleEdit()">&#x270E; Edit Edges</button>
+        <button class="bsm" onclick="randomGraph()">&#x26A1; Random</button>
+      </div>
+      <div class="ctrl-group mt8">
+        <label class="ctrl-lbl">Vertices (n)</label>
+        <div class="srow">
+          <input type="range" id="n-sl" min="3" max="10" value="6" oninput="onNChange()">
+          <span class="sv" id="n-disp">6</span>
+        </div>
+      </div>
+      <div class="tip" id="tip-txt">Click <strong>Build Steps</strong> after changing algorithm or graph. Use <strong>Step</strong> for line-by-line teaching. In Edit Mode, click a node then another to toggle the edge between them.</div>
+
+      <!-- ── CUSTOM GRAPH INPUT PANEL (NEW) ── -->
+      <div class="cust-panel" id="cust-panel">
+        <div class="cust-hdr" onclick="toggleCust()">
+          <span>&#9660; Custom Graph Input</span>
+          <span id="cust-chevron" style="font-size:10px;color:var(--txt2);">expand</span>
+        </div>
+        <div class="cust-body" id="cust-body">
+          <div class="cust-row">
+            <span class="cust-mini-lbl">n =</span>
+            <input type="number" id="cust-n" class="cust-inp" value="6" min="2" max="12" style="max-width:52px;">
+            <span class="cust-mini-lbl" style="margin-left:6px;">k =</span>
+            <input type="number" id="cust-k" class="cust-inp" value="3" min="2" max="12" style="max-width:52px;">
+          </div>
+          <div style="margin-bottom:5px;">
+            <div class="cust-mini-lbl" style="margin-bottom:4px;">edges (comma-separated, e.g. 0-1, 1-2, 0-2):</div>
+            <input type="text" id="cust-e" class="cust-inp" value="0-1, 1-2, 0-2, 2-3, 3-4, 4-5" style="width:100%;">
+          </div>
+          <div class="cust-err" id="cust-err"></div>
+          <button class="btn btn-build" style="margin-top:6px;width:100%;" onclick="applyCustomGraph()">&#x2713; Apply Custom Graph</button>
+        </div>
+      </div>
+
+    </div><!-- end ctrl-panel -->
+
+    <!-- VISUALIZATION PANEL (RIGHT) -->
+    <div class="viz-panel">
+      <div class="gcrd">
+        <div class="gcrd-hdr">
+          <div class="gcrd-title" id="graph-title">Graph Visualization</div>
+          <div class="legend">
+            <div class="leg-item"><div class="leg-dot" style="background:#0c2040;border-color:#1e4a7a;"></div>Default</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#0a3050;border-color:#0ea5e9;"></div>Candidate</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#2d1060;border-color:#8b5cf6;"></div>In C</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#3d1e00;border-color:#f59e0b;"></div>Checking</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#022c1f;border-color:#10b981;"></div>Found &#x2713;</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#141e2e;border-color:#2d3f55;"></div>Pruned</div>
+          </div>
+        </div>
+        <div class="cs-bar">
+          <div class="cs-item"><span class="cs-lbl">Depth:</span><span class="cs-v" id="cs-d">&mdash;</span></div>
+          <div class="cs-item"><span class="cs-lbl">C =</span><span class="cs-v p" id="cs-c">&#x2205;</span></div>
+          <div class="cs-item"><span class="cs-lbl">Candidates:</span><span class="cs-v a" id="cs-ca">&mdash;</span></div>
+          <div class="cs-item"><span class="cs-lbl">|C|+|cands|:</span><span class="cs-v" id="cs-s">&mdash;</span></div>
+          <div class="cs-item"><span class="cs-lbl">k =</span><span class="cs-v g" id="cs-k">&mdash;</span></div>
+        </div>
+        <svg id="main-svg" viewBox="0 0 640 370" preserveAspectRatio="xMidYMid meet" style="width:100%;height:370px;display:block;" onclick="onSvgClick(event)"></svg>
+        <div class="edit-hint" id="edit-hint" style="display:none;">&#x270E; Edit Mode &mdash; Click a node to select (glows cyan), then click another node to toggle the edge between them. Click empty space to deselect.</div>
+      </div>
+
+      <div class="step-expl" id="step-expl">Click <strong>Build Steps</strong>, then <strong>Step</strong> or <strong>Play</strong> to see line-by-line explanations with concrete values at each step.</div>
+
+      <div class="ops-row">
+        <div class="ops-card"><div class="ops-val" id="ops-tot">0</div><div class="ops-lbl">Total Operations</div></div>
+        <div class="ops-card"><div class="ops-val a" id="ops-pru">0</div><div class="ops-lbl">Branches Pruned</div></div>
+        <div class="ops-card"><div class="ops-val g" id="ops-sub">0</div><div class="ops-lbl">Subsets Explored</div></div>
+      </div>
+
+      <div class="pcrd">
+        <div class="pcrd-hdr">
+          <span class="pcrd-title">&#128196; Pseudocode &mdash; Line Highlighting Active</span>
+          <div class="ptabs">
+            <button class="ptab active" id="ptab-bt" onclick="switchP('backtracking')">Backtracking</button>
+            <button class="ptab" id="ptab-bf" onclick="switchP('brute-force')">Brute Force</button>
+          </div>
+        </div>
+        <div class="pbody" id="pseudo-bt">
+          <div class="pline" id="bt-0"><span class="pnum">01</span><span class="ptxt"><span class="fn">Backtrack</span>(<span class="v">C</span>, <span class="v">candidates</span>, <span class="v">k</span>):</span></div>
+          <div class="pline" id="bt-1"><span class="pnum">02</span><span class="ptxt">&nbsp;&nbsp;<span class="kw">if</span> |<span class="v">C</span>| = <span class="v">k</span>:&nbsp;<span class="cm">&larr; found clique of size k!</span></span></div>
+          <div class="pline" id="bt-2"><span class="pnum">03</span><span class="ptxt">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> <span class="v">C</span>&nbsp;<span class="cm">&larr; success</span></span></div>
+          <div class="pline" id="bt-3"><span class="pnum">04</span><span class="ptxt">&nbsp;&nbsp;<span class="kw">if</span> |<span class="v">C</span>| + |<span class="v">candidates</span>| &lt; <span class="v">k</span>:&nbsp;<span class="cm">&larr; PRUNE</span></span></div>
+          <div class="pline" id="bt-4"><span class="pnum">05</span><span class="ptxt">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> &#x2205;&nbsp;<span class="cm">&larr; backtrack</span></span></div>
+          <div class="pline" id="bt-5"><span class="pnum">06</span><span class="ptxt">&nbsp;&nbsp;<span class="kw">for each</span> <span class="v">v</span> <span class="kw">in</span> <span class="v">candidates</span>:</span></div>
+          <div class="pline" id="bt-6"><span class="pnum">07</span><span class="ptxt">&nbsp;&nbsp;&nbsp;&nbsp;<span class="v">newCands</span> &larr; candidates[v+1..] &cap; N(<span class="v">v</span>)</span></div>
+          <div class="pline" id="bt-7"><span class="pnum">08</span><span class="ptxt">&nbsp;&nbsp;&nbsp;&nbsp;<span class="v">C</span>.add(<span class="v">v</span>)&nbsp;<span class="cm">&larr; include v in clique</span></span></div>
+          <div class="pline" id="bt-8"><span class="pnum">09</span><span class="ptxt">&nbsp;&nbsp;&nbsp;&nbsp;<span class="v">result</span> &larr; <span class="fn">Backtrack</span>(<span class="v">C</span>, <span class="v">newCands</span>, <span class="v">k</span>)&nbsp;<span class="cm">&larr; recurse</span></span></div>
+          <div class="pline" id="bt-9"><span class="pnum">10</span><span class="ptxt">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> <span class="v">result</span> &ne; &#x2205;: <span class="kw">return</span> <span class="v">result</span>&nbsp;<span class="cm">&larr; propagate up</span></span></div>
+          <div class="pline" id="bt-10"><span class="pnum">11</span><span class="ptxt">&nbsp;&nbsp;&nbsp;&nbsp;<span class="v">C</span>.remove(<span class="v">v</span>)&nbsp;<span class="cm">&larr; exclude v, backtrack</span></span></div>
+          <div class="pline" id="bt-11"><span class="pnum">12</span><span class="ptxt">&nbsp;&nbsp;<span class="kw">return</span> &#x2205;&nbsp;<span class="cm">&larr; no k-clique in this branch</span></span></div>
+        </div>
+        <div class="pbody" id="pseudo-bf" style="display:none;">
+          <div class="pline" id="bf-0"><span class="pnum">01</span><span class="ptxt"><span class="fn">BruteForce</span>(<span class="v">G</span>, <span class="v">k</span>):</span></div>
+          <div class="pline" id="bf-1"><span class="pnum">02</span><span class="ptxt">&nbsp;&nbsp;<span class="kw">for each</span> subset <span class="v">S</span> &sube; <span class="v">V</span>, |<span class="v">S</span>|=<span class="v">k</span>:</span></div>
+          <div class="pline" id="bf-2"><span class="pnum">03</span><span class="ptxt">&nbsp;&nbsp;&nbsp;&nbsp;<span class="v">isClique</span> &larr; <span class="n">true</span></span></div>
+          <div class="pline" id="bf-3"><span class="pnum">04</span><span class="ptxt">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for each</span> pair (<span class="v">u</span>,<span class="v">v</span>) &isin; <span class="v">S</span>&times;<span class="v">S</span>, u&lt;v:</span></div>
+          <div class="pline" id="bf-4"><span class="pnum">05</span><span class="ptxt">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> (<span class="v">u</span>,<span class="v">v</span>) &notin; <span class="v">E</span>:&nbsp;<span class="cm">&larr; edge missing</span></span></div>
+          <div class="pline" id="bf-5"><span class="pnum">06</span><span class="ptxt">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="v">isClique</span> &larr; <span class="n">false</span>; <span class="kw">break</span></span></div>
+          <div class="pline" id="bf-6"><span class="pnum">07</span><span class="ptxt">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> <span class="v">isClique</span>:&nbsp;<span class="cm">&larr; all C(k,2) pairs connected</span></span></div>
+          <div class="pline" id="bf-7"><span class="pnum">08</span><span class="ptxt">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> <span class="v">S</span>&nbsp;<span class="cm">&larr; FOUND!</span></span></div>
+          <div class="pline" id="bf-8"><span class="pnum">09</span><span class="ptxt">&nbsp;&nbsp;<span class="kw">return</span> &#x2205;&nbsp;<span class="cm">&larr; no k-clique exists</span></span></div>
+        </div>
+      </div>
+
+      <div class="hcrd">
+        <div class="hcrd-hdr">
+          <span class="hcrd-title">&#128220; Step History Log</span>
+          <button class="hclear" onclick="clearHist()">Clear</button>
+        </div>
+        <div class="hbody" id="hbody">
+          <div class="hempty">No steps yet &mdash; click Build Steps to begin.</div>
+        </div>
+      </div>
+    </div><!-- end viz-panel -->
+  </div><!-- end tool-main -->
+</div><!-- end tool-wrap -->
+
+<!-- COMPARISON MODE — id used by nav -->
+<div class="cmp-section" id="section-comparison">
+  <div class="cmp-crd">
+    <div class="cmp-hdr">
+      <h2>&#x26A1; Comparison Mode <em>&mdash; Brute Force vs Backtracking on the same graph simultaneously</em></h2>
+      <div class="flex" style="gap:8px;">
+        <!-- ADDED: preset dropdown for comparison mode -->
+        <select id="cmp-preset-sel" style="background:var(--bg2);border:1px solid var(--border1);border-radius:5px;color:var(--txt0);padding:5px 10px;font-size:12px;outline:none;">
+          <option value="0">Simple Triangle (k=3)</option>
+          <option value="1" selected>Embedded K4 (k=4)</option>
+          <option value="2">Pentagon C5 (k=3)</option>
+          <option value="3">Dense Graph (k=4)</option>
+        </select>
+        <button class="bsm" onclick="runCmp()">&#x25B7; Run Both Now</button>
+        <button class="bsm" onclick="resetCmp()">&#x21BA; Reset</button>
+      </div>
+    </div>
+    <div class="cmp-body">
+      <div class="cmp-side">
+        <div class="cmp-title">Brute Force <span class="badge badge-r">EXPONENTIAL</span></div>
+        <svg id="cmp-svg-bf" viewBox="0 0 300 220" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="cmp-stats">
+          <div class="cmp-stat"><div class="cmp-sv" id="c-ops-bf">0</div><div class="cmp-sl">Operations</div></div>
+          <div class="cmp-stat"><div class="cmp-sv" id="c-sub-bf">0</div><div class="cmp-sl">Subsets Checked</div></div>
+          <div class="cmp-stat"><div class="cmp-sv" id="c-stp-bf">0</div><div class="cmp-sl">Steps</div></div>
+        </div>
+      </div>
+      <div class="cmp-side">
+        <div class="cmp-title">Backtracking <span class="badge badge-g">PRUNED</span></div>
+        <svg id="cmp-svg-bt" viewBox="0 0 300 220" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="cmp-stats">
+          <div class="cmp-stat"><div class="cmp-sv g" id="c-ops-bt">0</div><div class="cmp-sl">Operations</div></div>
+          <div class="cmp-stat"><div class="cmp-sv g" id="c-pru-bt">0</div><div class="cmp-sl">Pruned</div></div>
+          <div class="cmp-stat"><div class="cmp-sv g" id="c-stp-bt">0</div><div class="cmp-sl">Steps</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="bar-sec" id="bar-sec" style="display:none;">
+      <div class="bar-lbl">Operations Comparison (lower = better)</div>
+      <div class="bar-row"><span class="bar-name">Brute Force</span><div class="bar-track"><div class="bar-fill bf" id="bar-bf"><span id="bar-bf-l">&mdash;</span></div></div></div>
+      <div class="bar-row"><span class="bar-name">Backtracking</span><div class="bar-track"><div class="bar-fill bt" id="bar-bt"><span id="bar-bt-l">&mdash;</span></div></div></div>
+    </div>
+    <div class="cmp-sum" id="cmp-sum" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- GROWTH CHART -->
+<div class="cht-section">
+  <div class="cht-crd">
+    <div class="cht-hdr">
+      <h2>&#128200; Operations Growth Curve &mdash; Brute Force vs Backtracking (k=3)</h2>
+      <div class="cht-leg">
+        <div class="cht-li"><div class="cht-line" style="background:var(--red);"></div>Brute Force C(n,3)&middot;3</div>
+        <div class="cht-li"><div class="cht-line" style="background:var(--green);"></div>Backtracking (empirical avg)</div>
+        <div class="cht-li" style="gap:5px;"><div style="width:14px;height:0;border-top:2px dashed var(--accent);"></div>Current n</div>
+      </div>
+    </div>
+    <div class="cht-body">
+      <svg id="growth-svg" viewBox="0 0 800 240" preserveAspectRatio="xMidYMid meet" style="width:100%;height:260px;"></svg>
+      <div class="cht-note">Brute Force: exact O(C(n,k)&middot;k&sup2;). Backtracking: empirical average over 5 random graphs per n. Log scale y-axis. Current n shown with dashed cyan line.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// PRESETS — names match recording script exactly; Pentagon C5 is a real 5-cycle
+const PRESETS=[
+  {k:3,n:6,edges:[[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[3,5],[4,5]],name:'Simple Triangle',desc:'6 vertices — {0,1,2} form a 3-clique'},
+  {k:4,n:7,edges:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3],[2,4],[3,5],[4,6],[5,6],[1,5],[0,6]],name:'Embedded K4',desc:'7 vertices — {0,1,2,3} form a 4-clique'},
+  {k:3,n:5,edges:[[0,1],[1,2],[2,3],[3,4],[4,0]],name:'Pentagon C5',desc:'5-cycle graph — max clique size is 2, no 3-clique exists'},
+  {k:4,n:8,edges:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3],[4,5],[4,6],[5,6],[0,4],[1,5],[2,6],[3,7],[6,7],[5,7],[4,7]],name:'Dense Graph',desc:'Dense 8-vertex graph with multiple cliques'}
+];
+
+const S={n:6,adj:[],pos:[],steps:[],cur:-1,playing:false,timer:null,algo:'backtracking',k:3,editMode:false,editSel:-1,speed:4,cmpBf:[],cmpBt:[],cmpTmr:null,cmpBfI:0,cmpBtI:0,hist:[]};
+const el=id=>document.getElementById(id);
+
+/* ── NAV ── */
+function navTo(id,linkEl){
+  const target=document.getElementById(id);
+  if(!target)return;
+  // Auto-expand collapsible sections
+  const body=target.querySelector('.coll-body');
+  const hdr=target.querySelector('.coll-hdr');
+  if(body&&!body.classList.contains('open')){
+    body.classList.add('open');
+    if(hdr)hdr.classList.add('open');
+  }
+  const navH=document.getElementById('topnav').offsetHeight||44;
+  const top=target.getBoundingClientRect().top+window.scrollY-navH-6;
+  window.scrollTo({top,behavior:'smooth'});
+  document.querySelectorAll('.tnav-link').forEach(l=>l.classList.remove('tna-active'));
+  if(linkEl)linkEl.classList.add('tna-active');
+}
+
+/* ── CUSTOM GRAPH INPUT ── */
+function toggleCust(){
+  const body=el('cust-body'),chev=el('cust-chevron');
+  body.classList.toggle('open');
+  chev.textContent=body.classList.contains('open')?'collapse':'expand';
+}
+function applyCustomGraph(){
+  const errEl=el('cust-err');errEl.textContent='';
+  const n=parseInt(el('cust-n').value);
+  const k=parseInt(el('cust-k').value);
+  const eStr=el('cust-e').value.trim();
+  if(!n||n<2||n>12){errEl.textContent='n must be between 2 and 12.';return;}
+  if(!k||k<2||k>n){errEl.textContent='k must be between 2 and n ('+n+').';return;}
+  const edges=[];
+  if(eStr){
+    for(const part of eStr.split(',').map(s=>s.trim()).filter(Boolean)){
+      const m=part.match(/^(\d+)[-](\d+)$/);
+      if(!m){errEl.textContent='Bad edge: "'+part+'". Use format 0-1';return;}
+      const u=parseInt(m[1]),v=parseInt(m[2]);
+      if(u>=n||v>=n){errEl.textContent='Edge ('+u+','+v+'): node index >= n='+n;return;}
+      if(u!==v)edges.push([u,v]);
+    }
+  }
+  el('n-sl').value=n;el('n-disp').textContent=n;
+  el('k-inp').value=k;S.k=k;
+  initGraph(n,edges);resetAnim();
+  setTip('Custom graph applied: <strong>n='+n+'</strong>, <strong>k='+k+'</strong>, '+edges.length+' edges. Click <strong>Build Steps</strong> to run.');
+}
+
+/* ── GRAPH UTILITIES ── */
+function buildAdj(n,edges){
+  const a=Array.from({length:n},()=>new Array(n).fill(false));
+  for(const[u,v]of edges){a[u][v]=true;a[v][u]=true;}
+  return a;
+}
+function cpos(n,cx,cy,r){
+  return Array.from({length:n},(_,i)=>({
+    x:Math.round(cx+r*Math.cos(2*Math.PI*i/n-Math.PI/2)),
+    y:Math.round(cy+r*Math.sin(2*Math.PI*i/n-Math.PI/2))
+  }));
+}
+function sameE(a,b){return(a[0]===b[0]&&a[1]===b[1])||(a[0]===b[1]&&a[1]===b[0]);}
+function comb(n,k){if(k>n)return 0;if(k===0||k===n)return 1;let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r);}
+
+/* ── INIT GRAPH ── */
+function initGraph(n,edges){
+  S.n=n;S.adj=buildAdj(n,edges);
+  S.pos=cpos(n,320,185,Math.min(155,68+n*10));
+  S.steps=[];S.cur=-1;
+  clrHL();draw('main-svg',S,null,true);resetStatUI();renderChart();
+}
+
+/* ── PRESETS ── */
+function loadPreset(i){
+  const p=PRESETS[i];S.k=p.k;S.algo='backtracking';
+  el('k-inp').value=p.k;el('algo-sel').value='backtracking';
+  el('n-sl').value=p.n;el('n-disp').textContent=p.n;
+  initGraph(p.n,p.edges);resetAnim();switchP('backtracking');
+  setTip('Loaded: <strong>'+p.name+'</strong> &mdash; '+p.desc+'. Click <strong>Build Steps</strong> to begin.');
+}
+
+/* ── SVG GRAPH RENDERER ── */
+function draw(svgId,st,step,isMain){
+  const svg=el(svgId);svg.innerHTML='';
+  const{n,adj}=st;
+  let pos=st.pos;
+  if(!isMain)pos=cpos(n,150,110,Math.min(82,48+n*6));
+  const ns=new Array(n).fill('default');
+  let ce=null,me=null,fn=null;
+  if(step){
+    const{type,clique=[],candidates=[],checking,checkingEdge,missingEdge,subset=[]}=step;
+    const cl=clique.length?clique:[];
+    if(type==='found'||type==='propagate'){cl.forEach(v=>ns[v]='found');fn=new Set(cl);}
+    else if(type==='prune'){
+      clique.forEach(v=>ns[v]='clique');
+      candidates.forEach(v=>{if(ns[v]==='default')ns[v]='pruned';});
+    } else if(type!=='not_found'){
+      clique.forEach(v=>ns[v]='clique');
+      (candidates.length?candidates:subset).forEach(v=>{if(ns[v]==='default')ns[v]='candidate';});
+      if(subset.length)subset.forEach(v=>{if(ns[v]==='default')ns[v]='candidate';});
+      if(checking!=null&&checking>=0)ns[checking]='checking';
+    }
+    ce=checkingEdge||null;me=missingEdge||null;
+  }
+  if(isMain&&S.editMode&&S.editSel>=0)ns[S.editSel]='selected';
+  const eg=document.createElementNS('http://www.w3.org/2000/svg','g');
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+    if(!adj[i][j])continue;
+    const L=document.createElementNS('http://www.w3.org/2000/svg','line');
+    L.setAttribute('x1',pos[i].x);L.setAttribute('y1',pos[i].y);
+    L.setAttribute('x2',pos[j].x);L.setAttribute('y2',pos[j].y);
+    let ec='eg-default';
+    if(fn&&fn.has(i)&&fn.has(j))ec='eg-found';
+    else if(ce&&sameE(ce,[i,j]))ec='eg-checking';
+    else if(me&&sameE(me,[i,j]))ec='eg-miss';
+    else if((ns[i]==='clique'||ns[i]==='found')&&(ns[j]==='clique'||ns[j]==='found'))
+      ec=ns[i]==='found'?'eg-found':'eg-clique';
+    L.setAttribute('class','eg '+ec);eg.appendChild(L);
+  }
+  svg.appendChild(eg);
+  const nr=isMain?18:13;
+  for(let i=0;i<n;i++){
+    const gg=document.createElementNS('http://www.w3.org/2000/svg','g');
+    gg.setAttribute('class','nd nd-'+ns[i]);
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',pos[i].x);c.setAttribute('cy',pos[i].y);c.setAttribute('r',nr);
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',pos[i].x);t.setAttribute('y',pos[i].y);
+    t.setAttribute('class','nd-label');
+    if(!isMain)t.style.fontSize='10px';
+    t.textContent=i;
+    gg.appendChild(c);gg.appendChild(t);svg.appendChild(gg);
+  }
+}
+
+/* ── EDIT MODE ── */
+function onSvgClick(e){
+  if(!S.editMode)return;
+  const svg=el('main-svg'),rect=svg.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)*640/rect.width,my=(e.clientY-rect.top)*370/rect.height;
+  let closest=-1,minD=28;
+  S.pos.forEach((p,i)=>{const d=Math.hypot(p.x-mx,p.y-my);if(d<minD){minD=d;closest=i;}});
+  if(closest<0){S.editSel=-1;draw('main-svg',S,null,true);return;}
+  if(S.editSel<0){
+    S.editSel=closest;draw('main-svg',S,null,true);
+    setTip('Node <strong>'+closest+'</strong> selected. Click another node to toggle edge.');
+  } else {
+    const a=S.editSel,b=closest;
+    if(a!==b){
+      S.adj[a][b]=!S.adj[a][b];S.adj[b][a]=S.adj[a][b];
+      setTip('Edge ('+a+','+b+') '+(S.adj[a][b]?'added':'removed')+'. Click <strong>Build Steps</strong> to re-run.');
+    }
+    S.editSel=-1;S.steps=[];S.cur=-1;resetStatUI();draw('main-svg',S,null,true);
+  }
+}
+function toggleEdit(){
+  S.editMode=!S.editMode;S.editSel=-1;
+  el('btn-edit').classList.toggle('on',S.editMode);
+  el('edit-hint').style.display=S.editMode?'block':'none';
+  el('main-svg').style.cursor=S.editMode?'crosshair':'default';
+  draw('main-svg',S,null,true);
+}
+function randomGraph(){
+  const n=S.n,edges=[];
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(Math.random()<0.45)edges.push([i,j]);
+  initGraph(n,edges);resetAnim();
+  setTip('Random graph generated. Click <strong>Build Steps</strong> to search for a '+S.k+'-clique.');
+}
+function toggleColl(hdr){
+  hdr.classList.toggle('open');
+  hdr.nextElementSibling.classList.toggle('open');
+}
+
+/* ── COMBINATION GENERATOR ── */
+function*combos(arr,k){
+  if(k===0){yield[];return;}
+  if(arr.length<k)return;
+  const[h,...t]=arr;
+  for(const c of combos(t,k-1))yield[h,...c];
+  for(const c of combos(t,k))yield c;
+}
+
+/* ── BRUTE FORCE STEP GENERATOR ── */
+function genBF(adj,n,k){
+  const steps=[];let ops=0,pruned=0,subsets=0;
+  const verts=Array.from({length:n},(_,i)=>i),total=comb(n,k);
+  steps.push({type:'init',clique:[],candidates:verts,subset:[],checking:-1,depth:0,
+    message:'Brute Force: will check all C('+n+','+k+') = '+total+' subsets of size '+k+'.',
+    pseudo:'bf-0',ops,pruned,subsets});
+  for(const sub of combos(verts,k)){
+    subsets++;ops++;
+    steps.push({type:'try_subset',subset:[...sub],clique:[],candidates:[...sub],checking:-1,depth:0,
+      message:'Checking subset {'+sub.join(',')+'}  ('+subsets+' of '+total+'). Need all C('+k+',2)='+Math.round(k*(k-1)/2)+' pairs to be edges.',
+      pseudo:'bf-1',ops,pruned,subsets});
+    let ok=true;
+    outer:for(let i=0;i<sub.length;i++){
+      for(let j=i+1;j<sub.length;j++){
+        const u=sub[i],v=sub[j];ops++;
+        const ex=adj[u][v];
+        steps.push({type:'check_edge',subset:[...sub],clique:[],candidates:[...sub],
+          checking:-1,checkingEdge:[u,v],depth:0,
+          message:'Pair ('+u+','+v+'): edge '+(ex?'EXISTS ✓':'MISSING ✗')+'. '+(ex?'Continue checking.':'Not a clique — break.'),
+          pseudo:ex?'bf-3':'bf-4',ops,pruned,subsets});
+        if(!ex){
+          ok=false;
+          steps.push({type:'edge_fail',subset:[...sub],clique:[],candidates:[...sub],
+            checking:-1,missingEdge:[u,v],depth:0,
+            message:'Edge ('+u+','+v+') missing → {'+sub.join(',')+'} is NOT a clique. Try next subset.',
+            pseudo:'bf-5',ops,pruned,subsets});
+          break outer;
+        }
+      }
+    }
+    if(ok){
+      steps.push({type:'found',clique:[...sub],subset:[...sub],candidates:[],checking:-1,depth:0,
+        message:'✓ FOUND! All '+Math.round(k*(k-1)/2)+' pairs in {'+sub.join(',')+'} connected. Valid '+k+'-clique!',
+        pseudo:'bf-7',ops,pruned,subsets});
+      return steps;
+    }
+  }
+  steps.push({type:'not_found',clique:[],candidates:[],subset:[],checking:-1,depth:0,
+    message:'Search complete. All '+subsets+' subsets checked — no '+k+'-clique exists in this graph.',
+    pseudo:'bf-8',ops,pruned,subsets});
+  return steps;
+}
+
+/* ── BACKTRACKING STEP GENERATOR ── */
+function genBT(adj,n,k){
+  const steps=[];let ops=0,pruned=0,subsets=0,found=false;
+  steps.push({type:'init',clique:[],candidates:Array.from({length:n},(_,i)=>i),subset:[],checking:-1,depth:0,
+    message:'Backtracking: find a '+k+'-clique. C=∅, all '+n+' vertices as candidates.',
+    pseudo:'bt-0',ops,pruned,subsets});
+  function bt(C,cands,depth){
+    if(found)return;
+    ops++;
+    if(C.length===k){
+      found=true;subsets++;
+      steps.push({type:'found',clique:[...C],candidates:[...cands],subset:[...C],checking:-1,depth,
+        message:'✓ |C|='+k+'=k! Clique: {'+C.join(',')+'}. Every pair mutually connected. Search succeeds!',
+        pseudo:'bt-1',ops,pruned,subsets});
+      return;
+    }
+    if(C.length+cands.length<k){
+      pruned++;
+      steps.push({type:'prune',clique:[...C],candidates:[...cands],subset:[],checking:-1,depth,
+        message:'✗ PRUNE depth='+depth+': |C|='+C.length+' + |cands|='+cands.length+'='+(C.length+cands.length)+' < k='+k+'. Impossible to reach '+k+'. Backtrack.',
+        pseudo:'bt-3',ops,pruned,subsets});
+      return;
+    }
+    steps.push({type:'explore',clique:[...C],candidates:[...cands],subset:[],checking:-1,depth,
+      message:'Depth '+depth+': C={'+(C.join(',')||'∅')+'}, candidates={'+cands.join(',')+'}. Need '+(k-C.length)+' more vertex'+(k-C.length!==1?'es':'')+'.',
+      pseudo:'bt-5',ops,pruned,subsets});
+    for(let i=0;i<cands.length&&!found;i++){
+      const v=cands[i];ops++;
+      const nc=cands.slice(i+1).filter(u=>adj[v][u]);
+      steps.push({type:'try_vertex',clique:[...C],candidates:[...cands],subset:[],checking:v,depth,
+        message:'Depth '+depth+': try v='+v+'. N('+v+') ∩ remaining = {'+(nc.join(',')||'∅')+'}. '+(C.length+1+nc.length>=k?'Viable — proceed.':'May prune on next call.'),
+        pseudo:'bt-5',ops,pruned,subsets});
+      steps.push({type:'compute_cands',clique:[...C],candidates:[...nc],subset:[],checking:v,depth,
+        message:'Compute newCands: candidates after v='+v+', filtered to neighbors of '+v+'. newCands = {'+(nc.join(',')||'∅')+'} ('+nc.length+' vertex'+(nc.length!==1?'es':'')+').',
+        pseudo:'bt-6',ops,pruned,subsets});
+      C.push(v);
+      steps.push({type:'add_vertex',clique:[...C],candidates:[...nc],subset:[],checking:v,depth,
+        message:'Include '+v+' → C={'+C.join(',')+'}. Candidates restricted to neighbors of every vertex in C.',
+        pseudo:'bt-7',ops,pruned,subsets});
+      steps.push({type:'recurse',clique:[...C],candidates:[...nc],subset:[],checking:v,depth,
+        message:'Recursing to depth '+(depth+1)+' with C={'+C.join(',')+'}, '+nc.length+' candidate'+(nc.length!==1?'s':'')+'.',
+        pseudo:'bt-8',ops,pruned,subsets});
+      bt(C,nc,depth+1);
+      if(found){
+        steps.push({type:'propagate',clique:[...C],candidates:[],subset:[],checking:-1,depth,
+          message:'Clique found at deeper level. Result ≠ ∅ — propagate {'+C.join(',')+'} back up to caller.',
+          pseudo:'bt-9',ops,pruned,subsets});
+      }
+      if(!found){
+        C.pop();
+        steps.push({type:'remove_vertex',clique:[...C],candidates:cands.slice(i+1),subset:[],checking:v,depth,
+          message:'Backtrack: no clique found via '+v+'. Remove '+v+' → C={'+(C.join(',')||'∅')+'}. Try next candidate.',
+          pseudo:'bt-10',ops,pruned,subsets});
+      }
+    }
+    if(!found){
+      steps.push({type:'exhausted',clique:[...C],candidates:[],subset:[],checking:-1,depth,
+        message:'Depth '+depth+': all candidates exhausted without finding clique. Backtracking to depth '+(depth-1)+'.',
+        pseudo:'bt-11',ops,pruned,subsets});
+    }
+  }
+  bt([],Array.from({length:n},(_,i)=>i),0);
+  if(!found){
+    steps.push({type:'not_found',clique:[],candidates:[],subset:[],checking:-1,depth:0,
+      message:'Search complete. No '+k+'-clique exists in this graph. All branches explored and pruned.',
+      pseudo:'bt-11',ops,pruned,subsets});
+  }
+  return steps;
+}
+
+/* ── BUILD STEPS ── */
+function buildSteps(){
+  pauseAnim();
+  S.algo=el('algo-sel').value;
+  S.k=Math.max(2,Math.min(parseInt(el('k-inp').value)||3,S.n));
+  el('k-inp').value=S.k;
+  S.steps=S.algo==='brute-force'?genBF(S.adj,S.n,S.k):genBT(S.adj,S.n,S.k);
+  S.cur=-1;
+  switchP(S.algo);enableCtrl(true);setStat('Ready','a');
+  updStep(0,S.steps.length);
+  el('graph-title').textContent=(S.algo==='brute-force'?'Brute Force':'Backtracking')+
+    ' — '+S.k+'-Clique Search ('+S.n+' vertices, '+S.steps.length+' steps)';
+  setTip('Steps built! <strong>'+S.steps.length+'</strong> total. Use <strong>Step</strong> for line-by-line teaching or <strong>Play</strong> for animation.');
+  S.hist=[];renderHist();
+}
+
+/* ── APPLY STEP ── */
+function applyStep(idx){
+  if(idx<0||idx>=S.steps.length)return;
+  const step=S.steps[idx];S.cur=idx;
+  draw('main-svg',S,step,true);
+  updCS(step);
+  const expl=el('step-expl');
+  expl.textContent=step.message;
+  expl.className='step-expl';
+  if(step.type==='found'||step.type==='propagate')expl.classList.add('found');
+  else if(step.type==='prune')expl.classList.add('pruned');
+  else if(step.type==='not_found')expl.classList.add('notfound');
+  hlP(step.pseudo,step.type);
+  el('d-ops').textContent=step.ops;
+  el('ops-tot').textContent=step.ops;
+  el('ops-pru').textContent=step.pruned;
+  el('ops-sub').textContent=step.subsets;
+  el('d-pruned').textContent=step.pruned;
+  el('d-subsets').textContent=step.subsets;
+  updStep(idx+1,S.steps.length);
+  if(step.type==='found'||step.type==='propagate'){
+    setStat('FOUND ✓','g');
+    el('d-found').textContent='{'+step.clique.join(',')+'}';
+    el('d-found').className='sv2 g';
+  } else if(step.type==='not_found'){
+    setStat('No clique','r');
+    el('d-found').textContent='∅ (none)';
+    el('d-found').className='sv2 r';
+  } else {
+    setStat('Running…','a');
+  }
+  pushHist(idx+1,step);
+  if(el('pause-bt').checked&&(step.type==='remove_vertex'||step.type==='exhausted'))pauseAnim();
+  if(el('pause-fp').checked&&(step.type==='found'||step.type==='prune'||step.type==='not_found'))pauseAnim();
+}
+
+function stepFwd(){
+  if(S.cur<S.steps.length-1){
+    applyStep(S.cur+1);
+    if(S.cur===S.steps.length-1)pauseAnim();
+  }
+}
+function playAnim(){
+  if(!S.steps.length)return;
+  S.playing=true;el('btn-play').disabled=true;el('btn-pause').disabled=false;
+  const delay=Math.max(60,900/S.speed);
+  S.timer=setInterval(()=>{
+    if(S.cur>=S.steps.length-1){pauseAnim();return;}
+    stepFwd();
+    if(!S.playing)clearInterval(S.timer);
+  },delay);
+}
+function pauseAnim(){
+  S.playing=false;clearInterval(S.timer);S.timer=null;
+  el('btn-play').disabled=(S.steps.length===0);
+  el('btn-pause').disabled=true;
+}
+function resetAnim(){
+  pauseAnim();S.steps=[];S.cur=-1;
+  clrHL();draw('main-svg',S,null,true);resetStatUI();enableCtrl(false);
+  el('step-expl').textContent='Click Build Steps, then Step or Play to see line-by-line explanations with concrete values at each step.';
+  el('step-expl').className='step-expl';
+  el('graph-title').textContent='Graph Visualization';
+  resetCS();S.hist=[];renderHist();
+}
+
+/* ── CALL STACK BAR ── */
+function updCS(step){
+  const{clique=[],candidates=[],depth=0}=step;
+  el('cs-d').textContent=depth;
+  el('cs-c').textContent=clique.length?'{'+clique.join(',')+'}'  :'∅';
+  el('cs-ca').textContent=candidates.length?candidates.join(','):'∅';
+  const sum=clique.length+candidates.length;
+  el('cs-s').textContent=sum;
+  el('cs-s').className='cs-v'+(sum<S.k?' r':sum===S.k?' a':' g');
+  el('cs-k').textContent=S.k;
+}
+function resetCS(){
+  el('cs-d').textContent='—';el('cs-c').textContent='∅';
+  el('cs-ca').textContent='—';el('cs-s').textContent='—';
+  el('cs-s').className='cs-v';el('cs-k').textContent='—';
+}
+
+/* ── STEP HISTORY LOG ── */
+const HICO={init:'🔄',explore:'🔍',try_vertex:'➜',compute_cands:'⊓',add_vertex:'➕',remove_vertex:'↩',
+  prune:'✂',found:'✅',not_found:'❌',recurse:'🔁',propagate:'⬆',exhausted:'⬅',
+  try_subset:'📋',check_edge:'🔗',edge_fail:'✗',default:'·'};
+const HCLS={found:'hf',prune:'hp',not_found:'hn',edge_fail:'hp'};
+
+function pushHist(num,step){
+  S.hist.push({num,type:step.type,msg:step.message});
+  const body=el('hbody');
+  const empty=body.querySelector('.hempty');
+  if(empty)empty.remove();
+  const prev=body.querySelector('.he.ha');
+  if(prev)prev.classList.remove('ha');
+  const d=document.createElement('div');
+  const ico=HICO[step.type]||HICO.default;
+  d.className='he'+(HCLS[step.type]?' '+HCLS[step.type]:'')+' ha';
+  d.innerHTML='<span class="he-n">'+num+'</span><span class="he-i">'+ico+'</span><span class="he-m">'+step.message+'</span>';
+  body.appendChild(d);
+  while(body.children.length>200)body.removeChild(body.firstChild);
+  body.scrollTop=body.scrollHeight;
+}
+function renderHist(){
+  const body=el('hbody');
+  body.innerHTML='';
+  if(!S.hist.length){body.innerHTML='<div class="hempty">No steps yet — click Build Steps to begin.</div>';return;}
+  S.hist.slice(-200).forEach((e,i,arr)=>{
+    const d=document.createElement('div');
+    d.className='he'+(HCLS[e.type]?' '+HCLS[e.type]:'')+(i===arr.length-1?' ha':'');
+    const ico=HICO[e.type]||HICO.default;
+    d.innerHTML='<span class="he-n">'+e.num+'</span><span class="he-i">'+ico+'</span><span class="he-m">'+e.msg+'</span>';
+    body.appendChild(d);
+  });
+  body.scrollTop=body.scrollHeight;
+}
+function clearHist(){S.hist=[];renderHist();}
+
+/* ── PSEUDOCODE HIGHLIGHTING ── */
+let curP='backtracking';
+function switchP(algo){
+  curP=algo;
+  el('pseudo-bt').style.display=algo==='backtracking'?'block':'none';
+  el('pseudo-bf').style.display=algo==='brute-force'?'block':'none';
+  el('ptab-bt').classList.toggle('active',algo==='backtracking');
+  el('ptab-bf').classList.toggle('active',algo==='brute-force');
+}
+function clrHL(){document.querySelectorAll('.pline').forEach(l=>l.classList.remove('hl','hlp','hlf'));}
+function hlP(lineId,type){
+  clrHL();if(!lineId)return;
+  const e=el(lineId);if(!e)return;
+  if(type==='prune'||type==='edge_fail')e.classList.add('hlp');
+  else if(type==='found')e.classList.add('hlf');
+  else e.classList.add('hl');
+  e.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+/* ── UI HELPERS ── */
+function setStat(t,c){const e=el('d-status');e.textContent=t;e.className='sv2'+(c?' '+c:'');}
+function updStep(cur,tot){
+  el('d-step').textContent=cur+' / '+tot;
+  el('prog-fill').style.width=(tot>0?(cur/tot*100).toFixed(1):0)+'%';
+}
+function resetStatUI(){
+  setStat('Idle','');updStep(0,0);
+  ['d-ops','d-pruned','d-subsets','ops-tot','ops-pru','ops-sub'].forEach(id=>el(id).textContent='0');
+  el('d-found').textContent='—';el('d-found').className='sv2 g';
+}
+function enableCtrl(on){el('btn-step').disabled=!on;el('btn-play').disabled=!on;}
+function setTip(html){el('tip-txt').innerHTML=html;}
+function onSpeedChange(){
+  S.speed=parseInt(el('speed-sl').value);
+  el('speed-disp').textContent=S.speed+'×';
+  if(S.playing){pauseAnim();playAnim();}
+}
+function onKChange(){S.k=Math.max(2,Math.min(parseInt(el('k-inp').value)||3,S.n));el('k-inp').value=S.k;}
+function onAlgoChange(){S.algo=el('algo-sel').value;switchP(S.algo);}
+function onNChange(){
+  const n=parseInt(el('n-sl').value);
+  el('n-disp').textContent=n;S.n=n;
+  if(S.k>n){S.k=n;el('k-inp').value=n;}
+  const edges=[];
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(Math.random()<0.4)edges.push([i,j]);
+  initGraph(n,edges);resetAnim();
+}
+
+/* ── COMPARISON MODE ── */
+function drawSmall(svgId,step){
+  const svg=el(svgId);svg.innerHTML='';
+  const{n,adj}=S;
+  const pos=cpos(n,150,110,Math.min(82,48+n*6));
+  const ns=new Array(n).fill('default');
+  let ce=null,fn=null;
+  if(step){
+    const{type,clique=[],candidates=[],checking,checkingEdge,subset=[]}=step;
+    const cl=clique.length?clique:[];
+    if(type==='found'||type==='propagate'){cl.forEach(v=>ns[v]='found');fn=new Set(cl);}
+    else if(type==='prune'){
+      clique.forEach(v=>ns[v]='clique');
+      candidates.forEach(v=>{if(ns[v]==='default')ns[v]='pruned';});
+    } else if(type!=='not_found'){
+      clique.forEach(v=>ns[v]='clique');
+      (candidates.length?candidates:subset).forEach(v=>{if(ns[v]==='default')ns[v]='candidate';});
+      if(subset.length)subset.forEach(v=>{if(ns[v]==='default')ns[v]='candidate';});
+      if(checking!=null&&checking>=0)ns[checking]='checking';
+    }
+    ce=checkingEdge||null;
+  }
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+    if(!adj[i][j])continue;
+    const L=document.createElementNS('http://www.w3.org/2000/svg','line');
+    L.setAttribute('x1',pos[i].x);L.setAttribute('y1',pos[i].y);
+    L.setAttribute('x2',pos[j].x);L.setAttribute('y2',pos[j].y);
+    let ec='eg-default';
+    if(fn&&fn.has(i)&&fn.has(j))ec='eg-found';
+    else if(ce&&sameE(ce,[i,j]))ec='eg-checking';
+    else if((ns[i]==='clique'||ns[i]==='found')&&(ns[j]==='clique'||ns[j]==='found'))
+      ec=ns[i]==='found'?'eg-found':'eg-clique';
+    L.setAttribute('class','eg '+ec);svg.appendChild(L);
+  }
+  for(let i=0;i<n;i++){
+    const gg=document.createElementNS('http://www.w3.org/2000/svg','g');
+    gg.setAttribute('class','nd nd-'+ns[i]);
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',pos[i].x);c.setAttribute('cy',pos[i].y);c.setAttribute('r',13);
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',pos[i].x);t.setAttribute('y',pos[i].y);
+    t.setAttribute('class','nd-label');t.style.fontSize='10px';t.textContent=i;
+    gg.appendChild(c);gg.appendChild(t);svg.appendChild(gg);
+  }
+}
+
+function runCmp(){
+  resetCmp();
+  // Load chosen preset into S before running
+  const idx=parseInt(el('cmp-preset-sel').value);
+  const p=PRESETS[idx];
+  S.n=p.n;S.k=p.k;
+  S.adj=buildAdj(p.n,p.edges);
+  S.pos=cpos(p.n,320,185,Math.min(155,68+p.n*10));
+  el('k-inp').value=p.k;el('n-sl').value=p.n;el('n-disp').textContent=p.n;
+  draw('main-svg',S,null,true);
+
+  const bfS=genBF(S.adj,S.n,S.k);
+  const btS=genBT(S.adj,S.n,S.k);
+  S.cmpBf=bfS;S.cmpBt=btS;S.cmpBfI=0;S.cmpBtI=0;
+  drawSmall('cmp-svg-bf',null);drawSmall('cmp-svg-bt',null);
+  const delay=Math.max(40,500/S.speed);
+  let bfDone=false,btDone=false;
+  S.cmpTmr=setInterval(()=>{
+    if(!bfDone&&S.cmpBfI<bfS.length){
+      const s=bfS[S.cmpBfI++];
+      drawSmall('cmp-svg-bf',s);
+      el('c-ops-bf').textContent=s.ops;
+      el('c-sub-bf').textContent=s.subsets;
+      el('c-stp-bf').textContent=S.cmpBfI;
+      if(S.cmpBfI>=bfS.length)bfDone=true;
+    }
+    if(!btDone&&S.cmpBtI<btS.length){
+      const s=btS[S.cmpBtI++];
+      drawSmall('cmp-svg-bt',s);
+      el('c-ops-bt').textContent=s.ops;
+      el('c-pru-bt').textContent=s.pruned;
+      el('c-stp-bt').textContent=S.cmpBtI;
+      if(S.cmpBtI>=btS.length)btDone=true;
+    }
+    if(bfDone&&btDone){
+      clearInterval(S.cmpTmr);
+      showCmpResult(bfS[bfS.length-1],btS[btS.length-1]);
+    }
+  },delay);
+}
+function showCmpResult(bfF,btF){
+  const bo=bfF.ops,to=btF.ops,mx=Math.max(bo,to,1);
+  el('bar-bf').style.width=Math.max(4,(bo/mx*100))+'%';
+  el('bar-bf-l').textContent=bo+' ops';
+  el('bar-bt').style.width=Math.max(4,(to/mx*100))+'%';
+  el('bar-bt-l').textContent=to+' ops';
+  el('bar-sec').style.display='block';
+  const pct=bo>0?Math.round((1-to/bo)*100):0;
+  let sum='Backtracking used <strong>'+to+'</strong> operations vs Brute Force\'s <strong>'+bo+'</strong>.';
+  if(pct>0)sum+=' Pruning eliminated <strong>'+pct+'%</strong> of the work.';
+  else sum+=' Similar performance on this small graph.';
+  el('cmp-sum').innerHTML=sum;el('cmp-sum').style.display='block';
+}
+function resetCmp(){
+  clearInterval(S.cmpTmr);S.cmpBfI=0;S.cmpBtI=0;
+  ['c-ops-bf','c-sub-bf','c-stp-bf','c-ops-bt','c-pru-bt','c-stp-bt'].forEach(id=>el(id).textContent='0');
+  el('bar-sec').style.display='none';el('cmp-sum').style.display='none';
+  drawSmall('cmp-svg-bf',null);drawSmall('cmp-svg-bt',null);
+}
+
+/* ── GROWTH CHART ── */
+function runBTcount(adj,n,k){
+  let ops=0;
+  function bt(C,cands){
+    ops++;
+    if(C.length===k)return true;
+    if(C.length+cands.length<k)return false;
+    for(let i=0;i<cands.length;i++){
+      const v=cands[i];ops++;
+      const nc=cands.slice(i+1).filter(u=>adj[v][u]);
+      C.push(v);if(bt(C,nc))return true;C.pop();
+    }
+    return false;
+  }
+  bt([],Array.from({length:n},(_,i)=>i));return ops;
+}
+function empirical(n,k){
+  let tot=0;
+  for(let r=0;r<5;r++){
+    const edges=[];
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(Math.random()<0.45)edges.push([i,j]);
+    tot+=runBTcount(buildAdj(n,edges),n,k);
+  }
+  return Math.round(tot/5);
+}
+function renderChart(){
+  const svg=el('growth-svg');
+  const W=800,H=240,pL=65,pR=24,pT=20,pB=42;
+  const cW=W-pL-pR,cH=H-pT-pB;
+  const nVals=Array.from({length:11},(_,i)=>i+5);
+  const bfV=nVals.map(n=>comb(n,3)*3);
+  const btV=nVals.map(n=>empirical(n,3));
+  const allV=[...bfV,...btV].filter(v=>v>0);
+  const lMax=Math.log10(Math.max(...allV));
+  function tx(n){return pL+(n-5)/10*cW;}
+  function ty(v){return pT+cH-(Math.max(0,Math.log10(Math.max(v,1)))/lMax)*cH;}
+  let h='';
+  const SUPS=['','¹','²','³','⁴','⁵','⁶'];
+  for(let exp=0;exp<=Math.ceil(lMax);exp++){
+    const y=ty(Math.pow(10,exp));
+    if(y<pT-2||y>pT+cH+2)continue;
+    const lbl=exp===0?'1':(exp===1?'10':'10'+(SUPS[exp]||exp));
+    h+='<line x1="'+pL+'" y1="'+y.toFixed(1)+'" x2="'+(W-pR)+'" y2="'+y.toFixed(1)+'" stroke="#1a2844" stroke-width="1"/>';
+    h+='<text x="'+(pL-6)+'" y="'+(y+4).toFixed(1)+'" fill="#4a6080" font-size="10" text-anchor="end">'+lbl+'</text>';
+  }
+  nVals.forEach(n=>{
+    h+='<text x="'+tx(n).toFixed(1)+'" y="'+(pT+cH+16).toFixed(1)+'" fill="#4a6080" font-size="10" text-anchor="middle">n='+n+'</text>';
+  });
+  h+='<line x1="'+pL+'" y1="'+pT+'" x2="'+pL+'" y2="'+(pT+cH)+'" stroke="#243658" stroke-width="1.5"/>';
+  h+='<line x1="'+pL+'" y1="'+(pT+cH)+'" x2="'+(W-pR)+'" y2="'+(pT+cH)+'" stroke="#243658" stroke-width="1.5"/>';
+  h+='<text x="'+(pL-8)+'" y="'+(pT+cH/2).toFixed(1)+'" fill="#4a6080" font-size="10" text-anchor="middle" transform="rotate(-90,'+(pL-8)+','+(pT+cH/2).toFixed(1)+')">Operations (log)</text>';
+  h+='<text x="'+(W/2)+'" y="'+(H-4)+'" fill="#4a6080" font-size="10" text-anchor="middle">Graph size n (vertices)</text>';
+  const bfPts=nVals.map((n,i)=>({x:tx(n),y:ty(bfV[i])}));
+  h+='<path d="'+bfPts.map((p,i)=>(i===0?'M':'L')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')+'" fill="none" stroke="#f87171" stroke-width="2.5"/>';
+  bfPts.forEach(p=>{h+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="4" fill="#f87171"/>';});
+  const btPts=nVals.map((n,i)=>({x:tx(n),y:ty(btV[i])}));
+  h+='<path d="'+btPts.map((p,i)=>(i===0?'M':'L')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')+'" fill="none" stroke="#10b981" stroke-width="2.5"/>';
+  btPts.forEach(p=>{h+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="4" fill="#10b981"/>';});
+  if(S.n>=5&&S.n<=15){
+    const x=tx(S.n);
+    h+='<line x1="'+x.toFixed(1)+'" y1="'+pT+'" x2="'+x.toFixed(1)+'" y2="'+(pT+cH)+'" stroke="#00c8ff" stroke-width="1.5" stroke-dasharray="5,3"/>';
+    h+='<text x="'+(x+4).toFixed(1)+'" y="'+(pT+11).toFixed(1)+'" fill="#00c8ff" font-size="10">n='+S.n+'</text>';
+  }
+  svg.innerHTML=h;
+}
+
+/* ── INIT ── */
+function init(){
+  loadPreset(0);
+  drawSmall('cmp-svg-bf',null);
+  drawSmall('cmp-svg-bt',null);
+}
+init();
+</script>
+</body>
+</html>
